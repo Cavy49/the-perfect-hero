@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Character Sheet — THE PERFECT HERO</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Oswald:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black:  #0a0a0a;
+      --yellow: #FFD600;
+      --red:    #E01B1B;
+      --white:  #F5F0E8;
+      --gray:   #1c1c1c;
+      --ink:    #111111;
+    }
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Noto Sans KR', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── HALFTONE ── */
+    .halftone { position: relative; }
+    .halftone::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, #FFD60022 1px, transparent 1px);
+      background-size: 12px 12px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: var(--black);
+      border-bottom: 3px solid var(--yellow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 64px;
+    }
+    .nav-logo {
+      font-family: 'Bangers', cursive;
+      font-size: 1.6rem;
+      letter-spacing: 3px;
+      color: var(--yellow);
+      text-decoration: none;
+      text-shadow: 2px 2px 0 var(--red);
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 2px;
+      color: var(--white);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--yellow); }
+    .nav-right { display: flex; align-items: center; }
+
+    /* ── LANGUAGE TOGGLE ── */
+    .lang-toggle {
+      margin-right: 2.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 4px 10px;
+      background: transparent;
+      border: 2px solid var(--yellow);
+      border-radius: 999px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+      color: #777;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .lang-toggle:hover { background: #FFD60018; }
+    .lang-toggle .lang-opt { transition: color 0.2s; }
+    .lang-toggle .lang-opt.on { color: var(--yellow); font-weight: 700; }
+    .lang-toggle .lang-sep { color: #444; }
+
+    /* ── PAGE ── */
+    main { padding: 120px 2rem 6rem; min-height: 100vh; }
+    .inner { max-width: 1080px; margin: 0 auto; position: relative; z-index: 1; }
+    .back-link {
+      display: inline-block;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      color: #999;
+      text-decoration: none;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--yellow); }
+    .section-label {
+      font-family: 'Bangers', cursive;
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--yellow);
+      text-shadow: 3px 3px 0 var(--red);
+      margin-bottom: 0.4rem;
+    }
+    .section-rule { width: 80px; height: 4px; background: var(--red); margin-bottom: 2.5rem; }
+
+    /* ── IMAGE GRID ── */
+    /* 각 그림의 --r(가로/세로 비율)에 맞춰 한 줄의 높이가 같아지도록 배치 */
+    .sheet-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.6rem;
+    }
+    .sheet-grid::after { content: ''; flex-grow: 999; }
+    .sheet-item {
+      display: block;
+      flex: var(--r) 1 calc(var(--r) * 360px);
+      background: #fff;
+      border: 4px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--yellow);
+      line-height: 0;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .sheet-item:nth-child(even) { box-shadow: 6px 6px 0 var(--red); }
+    .sheet-item:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--yellow); }
+    .sheet-item:nth-child(even):hover { box-shadow: 8px 8px 0 var(--red); }
+    .sheet-item img { display: block; width: 100%; height: auto; aspect-ratio: var(--r); object-fit: contain; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--ink);
+      border-top: 4px solid var(--yellow);
+      text-align: center;
+      padding: 2.5rem 1rem;
+    }
+    footer .f-logo { font-family: 'Bangers', cursive; font-size: 1.8rem; letter-spacing: 4px; color: var(--yellow); text-shadow: 2px 2px 0 var(--red); }
+    footer p { margin-top: 0.5rem; font-family: 'Oswald', sans-serif; font-size: 0.78rem; letter-spacing: 2px; color: #555; text-transform: uppercase; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .nav-links    { gap: 1rem; }
+      nav           { padding: 0 1.2rem; }
+      .lang-toggle  { margin-right: 1.4rem; }
+    }
+    @media (max-width: 600px) {
+      .sheet-item { flex-basis: 100%; }
+      main { padding: 100px 1.2rem 4rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="index.html#hero">TPH</a>
+    <div class="nav-right">
+      <button class="lang-toggle" type="button" aria-label="Switch language / 언어 전환">
+        <span class="lang-opt" data-lang="ko">KO</span><span class="lang-sep">/</span><span class="lang-opt" data-lang="en">EN</span>
+      </button>
+      <ul class="nav-links">
+        <li><a href="index.html#about">About</a></li>
+        <li><a href="index.html#works">Works</a></li>
+        <li><a href="index.html#members">Members</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="halftone">
+    <div class="inner">
+      <a class="back-link" href="index.html#works" data-en="← Back to Works">← Works로 돌아가기</a>
+      <h1 class="section-label">Character Sheet</h1>
+      <div class="section-rule"></div>
+
+      <!-- 이미지를 추가하려면 아래에 <a class="sheet-item"> 블록을 하나 더 복사해서 넣으면 됩니다. -->
+      <div class="sheet-grid">
+        <a class="sheet-item" style="--r: 1.35" href="images/character-sheet/01.webp" target="_blank" rel="noopener">
+          <img src="images/character-sheet/01.webp" alt="캐릭터 시트 1" data-en-alt="Character sheet 1" />
+        </a>
+        <a class="sheet-item" style="--r: 0.482" href="images/character-sheet/02.png" target="_blank" rel="noopener">
+          <img src="images/character-sheet/02.png" alt="캐릭터 시트 2" data-en-alt="Character sheet 2" />
+        </a>
+        <a class="sheet-item" style="--r: 1.376" href="images/character-sheet/03.webp" target="_blank" rel="noopener">
+          <img src="images/character-sheet/03.webp" alt="캐릭터 시트 3" data-en-alt="Character sheet 3" />
+        </a>
+        <a class="sheet-item" style="--r: 1.496" href="images/character-sheet/04.webp" target="_blank" rel="noopener">
+          <img src="images/character-sheet/04.webp" alt="캐릭터 시트 4" data-en-alt="Character sheet 4" />
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <p class="f-logo">THE PERFECT HERO</p>
+    <p>© 2025 Graduation Animation Project — All Rights Reserved</p>
+  </footer>
+
+  <script>
+    (function () {
+      var KEY = 'tph-lang';
+      var btn = document.querySelector('.lang-toggle');
+      var textEls = document.querySelectorAll('[data-en]');
+      var altEls = document.querySelectorAll('[data-en-alt]');
+      textEls.forEach(function (el) { el.dataset.ko = el.innerHTML; });
+      altEls.forEach(function (el) { el.dataset.koAlt = el.alt; });
+
+      function apply(lang) {
+        var en = lang === 'en';
+        textEls.forEach(function (el) { el.innerHTML = en ? el.dataset.en : el.dataset.ko; });
+        altEls.forEach(function (el) { el.alt = en ? el.dataset.enAlt : el.dataset.koAlt; });
+        document.documentElement.lang = lang;
+        btn.querySelectorAll('.lang-opt').forEach(function (o) {
+          o.classList.toggle('on', o.dataset.lang === lang);
+        });
+        try { localStorage.setItem(KEY, lang); } catch (e) {}
+      }
+
+      var saved = 'ko';
+      try { saved = localStorage.getItem(KEY) || 'ko'; } catch (e) {}
+      apply(saved);
+      btn.addEventListener('click', function () {
+        apply(document.documentElement.lang === 'en' ? 'ko' : 'en');
+      });
+    })();
+  </script>
+
+</body>
+</html>

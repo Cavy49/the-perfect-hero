@@ -294,54 +294,26 @@
       text-transform: uppercase;
     }
 
-    /* ── GALLERY MODAL ── */
-    .gallery {
-      position: fixed; inset: 0; z-index: 200;
-      background: rgba(10,10,10,0.92);
-      display: none;
-      align-items: center; justify-content: center;
-      padding: 4.5rem 4.5rem 3.5rem;
-    }
-    .gallery.open { display: flex; }
-    .gallery-frame {
+    /* ── WORK THUMBNAIL ── */
+    a.work-card { text-decoration: none; }
+    .work-card .card-thumb {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center 15%;
       background: #fff;
-      border: 4px solid var(--ink);
-      box-shadow: 8px 8px 0 var(--yellow);
-      line-height: 0;
+      transition: transform 0.3s, filter 0.3s;
     }
-    .gallery-frame img {
-      display: block;
-      max-width: min(1100px, calc(100vw - 9rem - 8px));
-      max-height: calc(100vh - 8rem - 8px);
-      width: auto; height: auto;
-    }
-    .gallery-title {
-      position: absolute; top: 1.2rem; left: 1.5rem;
-      font-family: 'Bangers', cursive; font-size: 1.6rem; letter-spacing: 3px;
-      color: var(--yellow); text-shadow: 2px 2px 0 var(--red);
-    }
-    .gallery-count {
-      position: absolute; bottom: 1.1rem; left: 50%; transform: translateX(-50%);
-      font-family: 'Oswald', sans-serif; font-size: 0.85rem; letter-spacing: 3px; color: #aaa;
-    }
-    .gallery-btn {
-      position: absolute;
+    .work-card .card-tag { z-index: 2; }
+    .work-card .card-view {
+      position: absolute; right: 0; bottom: 0; z-index: 2;
       background: var(--yellow); color: var(--ink);
-      border: 3px solid var(--ink);
-      font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 1.5rem; line-height: 1;
-      width: 48px; height: 48px;
-      cursor: pointer;
-      box-shadow: 3px 3px 0 var(--red);
+      font-family: 'Oswald', sans-serif; font-weight: 700;
+      font-size: 0.75rem; letter-spacing: 2px;
+      padding: 4px 12px;
+      text-transform: uppercase;
     }
-    @media (hover: hover) { .gallery-btn:hover { background: var(--white); } }
-    .gallery-close { top: 1rem; right: 1.2rem; }
-    .gallery-prev  { left: 1rem;  top: 50%; transform: translateY(-50%); }
-    .gallery-next  { right: 1rem; top: 50%; transform: translateY(-50%); }
-    @media (max-width: 600px) {
-      .gallery { padding: 4.5rem 0.8rem 5rem; }
-      .gallery-frame img { max-width: calc(100vw - 1.6rem - 8px); max-height: calc(100vh - 10rem); }
-      .gallery-prev, .gallery-next { top: auto; bottom: 0.8rem; transform: none; }
-    }
+    .work-card:hover .card-thumb { transform: scale(1.04); filter: brightness(0.92); }
 
     /* ── MEMBERS ── */
     #members {
@@ -503,10 +475,11 @@
           <span class="card-tag">Storyboard</span>
           <span data-en="[ Storyboard ]">[ 스토리보드 ]</span>
         </div>
-        <div class="work-card" data-gallery="character-sheet" role="button" tabindex="0">
+        <a class="work-card" href="character-sheet.html">
+          <img class="card-thumb" src="images/character-sheet/01.webp" alt="캐릭터 시트 미리보기" data-en-alt="Character sheet preview" />
           <span class="card-tag">Character Sheet</span>
-          <span data-en="[ Character Sheet ]">[ 캐릭터 시트 ]</span>
-        </div>
+          <span class="card-view" data-en="View all →">전체 보기 →</span>
+        </a>
         <div class="work-card">
           <span class="card-tag">Render</span>
           <span data-en="[ Render Image ]">[ 렌더 이미지 ]</span>
@@ -556,16 +529,6 @@
     </div>
   </section>
 
-  <!-- GALLERY MODAL -->
-  <div class="gallery" id="gallery" role="dialog" aria-modal="true" aria-label="Gallery">
-    <p class="gallery-title"></p>
-    <div class="gallery-frame"><img alt="" /></div>
-    <p class="gallery-count"></p>
-    <button class="gallery-btn gallery-close" type="button" aria-label="Close">✕</button>
-    <button class="gallery-btn gallery-prev" type="button" aria-label="Previous">‹</button>
-    <button class="gallery-btn gallery-next" type="button" aria-label="Next">›</button>
-  </div>
-
   <!-- FOOTER -->
   <footer>
     <p class="f-logo">THE PERFECT HERO</p>
@@ -597,70 +560,6 @@
       apply(saved);
       btn.addEventListener('click', function () {
         apply(document.documentElement.lang === 'en' ? 'ko' : 'en');
-      });
-    })();
-  </script>
-
-  <script>
-    (function () {
-      var GALLERIES = {
-        'character-sheet': {
-          title: 'Character Sheet',
-          images: [
-            'images/character-sheet/01.webp',
-            'images/character-sheet/02.png',
-            'images/character-sheet/03.webp',
-            'images/character-sheet/04.webp'
-          ]
-        }
-      };
-      var modal = document.getElementById('gallery');
-      var img = modal.querySelector('img');
-      var title = modal.querySelector('.gallery-title');
-      var count = modal.querySelector('.gallery-count');
-      var prev = modal.querySelector('.gallery-prev');
-      var next = modal.querySelector('.gallery-next');
-      var current = null, idx = 0, lastFocus = null;
-
-      function show(i) {
-        var n = current.images.length;
-        idx = (i + n) % n;
-        img.src = current.images[idx];
-        img.alt = current.title + ' ' + (idx + 1);
-        count.textContent = (idx + 1) + ' / ' + n;
-      }
-      function open(key) {
-        current = GALLERIES[key]; if (!current) return;
-        lastFocus = document.activeElement;
-        title.textContent = current.title;
-        var many = current.images.length > 1;
-        prev.style.display = next.style.display = many ? '' : 'none';
-        show(0);
-        modal.classList.add('open');
-        document.body.style.overflow = 'hidden';
-        modal.querySelector('.gallery-close').focus();
-      }
-      function close() {
-        modal.classList.remove('open');
-        document.body.style.overflow = '';
-        if (lastFocus) lastFocus.focus();
-      }
-
-      document.querySelectorAll('[data-gallery]').forEach(function (card) {
-        card.addEventListener('click', function () { open(card.dataset.gallery); });
-        card.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(card.dataset.gallery); }
-        });
-      });
-      modal.querySelector('.gallery-close').addEventListener('click', close);
-      prev.addEventListener('click', function () { show(idx - 1); });
-      next.addEventListener('click', function () { show(idx + 1); });
-      modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
-      document.addEventListener('keydown', function (e) {
-        if (!modal.classList.contains('open')) return;
-        if (e.key === 'Escape') close();
-        else if (e.key === 'ArrowLeft') show(idx - 1);
-        else if (e.key === 'ArrowRight') show(idx + 1);
       });
     })();
   </script>
